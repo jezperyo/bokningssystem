@@ -2,6 +2,24 @@
 
 [![CI](https://github.com/jezperyo/bokningssystem/actions/workflows/ci.yml/badge.svg)](https://github.com/jezperyo/bokningssystem/actions/workflows/ci.yml) [![Pages](https://github.com/jezperyo/bokningssystem/actions/workflows/pages.yml/badge.svg)](https://github.com/jezperyo/bokningssystem/actions/workflows/pages.yml)
 
+Ett enkelt bokningssystem för frisersalongen Hårresande AB. Systemet ska kunna hjälpa salongen med att hålla reda på kunder bokningar, behandlingar och betalningar.
+
+## Länkar
+
+- [Tavla](https://github.com/users/jezperyo/projects/2)
+- [Dokumentation](/wiki)
+- [Pipeline](/actions)
+
+## Metod
+
+Vi arbetar med Kanban. Motiveringen och reglerna för flödet står i [projektkortet i Wikin](/wiki/projektkort).
+
+## Definition of Done
+
+- mergad via pull request
+- pipelinen är grön
+- acceptance criteria är uppfyllda
+
 ## Setup
 
 - `npm install`
