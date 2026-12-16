@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import Behandlingar from './Behandlingar.jsx'
 
 const storageKey = 'bokningssystem.customers'
 
@@ -158,6 +159,8 @@ function App() {
             )}
           </section>
         </div>
+
+        <Behandlingar />
       </section>
     </main>
   )
