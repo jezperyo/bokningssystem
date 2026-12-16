@@ -1,5 +1,7 @@
 # Bokningssystem
 
+[![CI](https://github.com/jezperyo/bokningssystem/actions/workflows/ci.yml/badge.svg)](https://github.com/jezperyo/bokningssystem/actions/workflows/ci.yml) [![Pages](https://github.com/jezperyo/bokningssystem/actions/workflows/pages.yml/badge.svg)](https://github.com/jezperyo/bokningssystem/actions/workflows/pages.yml)
+
 ## Setup
 
 - `npm install`
