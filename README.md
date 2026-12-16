@@ -7,5 +7,6 @@
 
 ## Deployment
 
-Byggs automatiskt, se "pages" github workflow
-Deployas till [https://jezperyo.github.io/bokningssystem/](https://jezperyo.github.io/bokningssystem/)
+Byggs automatiskt, se "pages" github workflow.
+
+Deployas till [https://jezperyo.github.io/bokningssystem/](https://jezperyo.github.io/bokningssystem/).
