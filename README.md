@@ -7,12 +7,12 @@ Ett enkelt bokningssystem för frisersalongen Hårresande AB. Systemet ska kunna
 ## Länkar
 
 - [Tavla](https://github.com/users/jezperyo/projects/2)
-- [Dokumentation](/wiki)
-- [Pipeline](/actions)
+- [Dokumentation](https://github.com/jezperyo/bokningssystem/wiki)
+- [Pipeline](https://github.com/jezperyo/bokningssystem/actions)
 
 ## Metod
 
-Vi arbetar med Kanban. Motiveringen och reglerna för flödet står i [projektkortet i Wikin](/wiki/projektkort).
+Vi arbetar med Kanban. Motiveringen och reglerna för flödet står i [projektkortet i Wikin](https://github.com/jezperyo/bokningssystem/wiki/Projektkort).
 
 ## Definition of Done
 
