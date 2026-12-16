@@ -1,123 +1,168 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 import Behandlingar from './Behandlingar.jsx'
 
+const storageKey = 'bokningssystem.customers'
+
+function loadCustomers() {
+  try {
+    const savedCustomers = window.localStorage.getItem(storageKey)
+    return {
+      customers: savedCustomers ? JSON.parse(savedCustomers) : [],
+      message: '',
+    }
+  } catch (error) {
+    console.error('Kundlistan kunde inte läsas.', error)
+    return {
+      customers: [],
+      message: 'Kundlistan kunde inte läsas från den här webbläsaren.',
+    }
+  }
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [customerState, setCustomerState] = useState(loadCustomers)
+  const [search, setSearch] = useState('')
+  const [formMessage, setFormMessage] = useState('')
+
+  const visibleCustomers = customerState.customers.filter((customer) =>
+    [customer.name, customer.phone, customer.email]
+      .join(' ')
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  )
+
+  function saveCustomer(event) {
+    event.preventDefault()
+
+    const formData = new FormData(event.currentTarget)
+    const newCustomer = {
+      id: crypto.randomUUID(),
+      name: formData.get('name').trim(),
+      phone: formData.get('phone').trim(),
+      email: formData.get('email').trim(),
+    }
+    const customers = [...customerState.customers, newCustomer]
+
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(customers))
+      setCustomerState({ customers, message: '' })
+      setFormMessage('Kunden har sparats.')
+      event.currentTarget.reset()
+    } catch (error) {
+      console.error('Kunden kunde inte sparas.', error)
+      setFormMessage('Kunden kunde inte sparas. Kontrollera webbläsarens lagring.')
+    }
+  }
 
   return (
-    <>
-      <Behandlingar />
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <main className="app">
+      <header className="page-header">
+        <a className="brand" href="/" aria-label="Hårresande, startsida">
+          <span className="brand-mark" aria-hidden="true">H</span>
+          <span>Hårresande</span>
+        </a>
+        <span className="header-label">Salongens kundregister</span>
+      </header>
+
+      <section className="page-content">
+        <div className="intro">
+          <p className="eyebrow">KUNDER</p>
+          <h1>Kundregister</h1>
+          <p>Spara kundernas uppgifter och hitta dem enkelt när du behöver.</p>
         </div>
-        <div>
-          <h1>Get started woo</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+
+        <div className="register-layout">
+          <section className="panel form-panel" aria-labelledby="form-title">
+            <h2 id="form-title">Lägg till kund</h2>
+            <p className="panel-description">Fyll i kundens kontaktuppgifter.</p>
+            <form onSubmit={saveCustomer}>
+              <label htmlFor="name">Namn</label>
+              <input
+                autoComplete="name"
+                id="name"
+                name="name"
+                placeholder="För- och efternamn"
+                required
+              />
+
+              <label htmlFor="phone">Telefonnummer</label>
+              <input
+                autoComplete="tel"
+                id="phone"
+                name="phone"
+                placeholder="070 123 45 67"
+                required
+                type="tel"
+              />
+
+              <label htmlFor="email">E-post</label>
+              <input
+                autoComplete="email"
+                id="email"
+                name="email"
+                placeholder="namn@exempel.se"
+                required
+                type="email"
+              />
+
+              <button type="submit">Spara kund</button>
+              <p className="form-message" aria-live="polite">{formMessage}</p>
+            </form>
+          </section>
+
+          <section className="panel customers-panel" aria-labelledby="customers-title">
+            <div className="list-heading">
+              <div>
+                <h2 id="customers-title">Sparade kunder</h2>
+                <p className="panel-description">
+                  {customerState.customers.length}{' '}
+                  {customerState.customers.length === 1 ? 'kund' : 'kunder'}
+                </p>
+              </div>
+            </div>
+
+            <label className="search-label" htmlFor="customer-search">
+              Sök kunder
+            </label>
+            <input
+              id="customer-search"
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Sök på namn, telefon eller e-post"
+              type="search"
+              value={search}
+            />
+
+            {customerState.message && (
+              <p className="storage-message" role="alert">{customerState.message}</p>
+            )}
+
+            {visibleCustomers.length > 0 ? (
+              <ul className="customer-list">
+                {visibleCustomers.map((customer) => (
+                  <li className="customer-item" key={customer.id}>
+                    <span className="customer-avatar" aria-hidden="true">
+                      {customer.name.charAt(0).toUpperCase()}
+                    </span>
+                    <div className="customer-details">
+                      <strong>{customer.name}</strong>
+                      <span>{customer.phone}</span>
+                      <span>{customer.email}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="empty-state">
+                {search ? 'Inga kunder matchar din sökning.' : 'Dina sparade kunder visas här.'}
+              </p>
+            )}
+          </section>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
+
+        <Behandlingar />
       </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    </main>
   )
 }
 
