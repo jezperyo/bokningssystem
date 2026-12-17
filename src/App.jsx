@@ -127,7 +127,9 @@ function Dashboard() {
                     <td>{booking.treatmentName}</td>
                     <td>
                       <span className={`payment-status ${booking.paid ? 'paid' : 'unpaid'}`}>
-                        {booking.paid ? 'Betald' : 'Ej betald'}
+                        {booking.paid
+                          ? `Betald${booking.paymentMethod ? ` · ${booking.paymentMethod}` : ''}`
+                          : 'Ej betald'}
                       </span>
                     </td>
                   </tr>

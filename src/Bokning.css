@@ -93,6 +93,36 @@
   background: #f6f1ee;
 }
 
+.payment-actions {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.payment-choice {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #514642;
+  font-size: 13px;
+}
+
+.payment-cancel {
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: #746963;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.payment-cancel:hover {
+  color: #382d2a;
+  text-decoration: underline;
+}
+
 .booking-filter {
   display: flex;
   gap: 8px;
