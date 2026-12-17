@@ -3,16 +3,20 @@ import { useState } from 'react'
 const customersKey = 'bokningssystem.customers'
 const bookingsKey = 'bokningssystem.bookings'
 
-// Exempeldata tills Behandlingar delar sin lista. Byt ut mot era riktiga behandlingar.
 const hairdressers = ['Ronny', 'Kim', 'Laila']
+
+// Samma behandlingar som i listan på sidan (Behandlingar.jsx).
 const treatments = [
-  { id: 'klippning', name: 'Klippning', minutes: 30, price: 450 },
-  { id: 'fargning', name: 'Färgning', minutes: 180, price: 1500 },
-  { id: 'slingor', name: 'Slingor', minutes: 120, price: 1200 },
+  { id: 'klippning', name: 'Klippning', minutes: 45, price: 450 },
+  { id: 'fargning', name: 'Färgning', minutes: 180, price: 1200 },
+  { id: 'slingor', name: 'Slingor', minutes: 120, price: 1100 },
   { id: 'permanent', name: 'Permanent', minutes: 150, price: 1300 },
   { id: 'skagg', name: 'Skäggtrimning', minutes: 20, price: 250 },
 ]
 const times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00']
+
+// Äldre bokningar utan sparad längd räknas som 30 minuter.
+const defaultMinutes = 30
 
 function readList(key) {
   try {
@@ -24,12 +28,38 @@ function readList(key) {
   }
 }
 
+function toMinutes(time) {
+  const [hours, minutes] = time.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
+function toTime(totalMinutes) {
+  const hours = String(Math.floor(totalMinutes / 60)).padStart(2, '0')
+  const minutes = String(totalMinutes % 60).padStart(2, '0')
+  return hours + ':' + minutes
+}
+
+// Returnerar den bokning som krockar, eller undefined om tiden är ledig.
+// Behandlingens längd räknas med, och bara samma frisör och samma dag jämförs.
+function findConflict(bookings, hairdresser, date, startTime, minutes) {
+  const newStart = toMinutes(startTime)
+  const newEnd = newStart + minutes
+
+  return bookings.find((b) => {
+    if (b.hairdresser !== hairdresser || b.date !== date) return false
+    const start = toMinutes(b.time)
+    const end = start + (b.minutes || defaultMinutes)
+    return newStart < end && start < newEnd
+  })
+}
+
 const emptyChoice = { customerId: '', hairdresser: '', treatmentId: '', date: '', time: '' }
 
 function Bokning() {
   const [choice, setChoice] = useState(emptyChoice)
   const [bookings, setBookings] = useState(() => readList(bookingsKey))
   const [message, setMessage] = useState('')
+  const [isError, setIsError] = useState(false)
 
   // Läses om vid varje rendering så att nya kunder dyker upp direkt.
   const customers = readList(customersKey)
@@ -38,10 +68,30 @@ function Bokning() {
   function change(field, value) {
     setChoice({ ...choice, [field]: value })
     setMessage('')
+    setIsError(false)
   }
 
   function saveBooking(event) {
     event.preventDefault()
+
+    const conflict = findConflict(
+      bookings,
+      choice.hairdresser,
+      choice.date,
+      choice.time,
+      treatment.minutes,
+    )
+
+    if (conflict) {
+      const start = toMinutes(conflict.time)
+      const end = start + (conflict.minutes || defaultMinutes)
+      setIsError(true)
+      setMessage(
+        choice.hairdresser + ' är redan bokad kl. ' + toTime(start) + '–' + toTime(end) +
+          ' (' + conflict.customerName + '). Välj en annan tid eller en annan frisör.',
+      )
+      return
+    }
 
     const customer = customers.find((c) => c.id === choice.customerId)
     const newBooking = {
@@ -49,6 +99,7 @@ function Bokning() {
       customerName: customer.name,
       hairdresser: choice.hairdresser,
       treatmentName: treatment.name,
+      minutes: treatment.minutes,
       date: choice.date,
       time: choice.time,
     }
@@ -58,9 +109,11 @@ function Bokning() {
       window.localStorage.setItem(bookingsKey, JSON.stringify(updated))
       setBookings(updated)
       setChoice(emptyChoice)
+      setIsError(false)
       setMessage('Bokningen har sparats.')
     } catch (error) {
       console.error('Bokningen kunde inte sparas.', error)
+      setIsError(true)
       setMessage('Bokningen kunde inte sparas. Kontrollera webbläsarens lagring.')
     }
   }
@@ -145,7 +198,14 @@ function Bokning() {
           </select>
 
           <button type="submit">Spara bokning</button>
-          <p className="form-message" aria-live="polite">{message}</p>
+          <p
+            className="form-message"
+            role={isError ? 'alert' : undefined}
+            aria-live="polite"
+            style={isError ? { color: '#b42318' } : undefined}
+          >
+            {message}
+          </p>
         </form>
       )}
 
@@ -157,7 +217,9 @@ function Bokning() {
               <div className="customer-details">
                 <strong>{b.customerName}</strong>
                 <span>{b.treatmentName} hos {b.hairdresser}</span>
-                <span>{b.date} kl. {b.time}</span>
+                <span>
+                  {b.date} kl. {b.time}–{toTime(toMinutes(b.time) + (b.minutes || defaultMinutes))}
+                </span>
               </div>
             </li>
           ))}
