@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import './Bokning.css'
 
 const customersKey = 'bokningssystem.customers'
 const bookingsKey = 'bokningssystem.bookings'
@@ -102,6 +103,7 @@ function Bokning() {
       minutes: treatment.minutes,
       date: choice.date,
       time: choice.time,
+      paid: false,
     }
     const updated = [...bookings, newBooking]
 
@@ -219,6 +221,9 @@ function Bokning() {
                 <span>{b.treatmentName} hos {b.hairdresser}</span>
                 <span>
                   {b.date} kl. {b.time}–{toTime(toMinutes(b.time) + (b.minutes || defaultMinutes))}
+                </span>
+                <span className={b.paid ? 'payment-status paid' : 'payment-status unpaid'}>
+                  {b.paid ? 'Betald' : 'Ej betald'}
                 </span>
               </div>
             </li>

@@ -1,0 +1,18 @@
+.payment-status {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.payment-status.unpaid {
+  background: #fde8e6;
+  color: #b42318;
+}
+
+.payment-status.paid {
+  background: #e3f4e8;
+  color: #1e6b3a;
+}
