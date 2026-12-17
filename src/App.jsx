@@ -182,33 +182,34 @@ function App() {
   return (
     <main className="app">
       <header className="page-header">
-        <button
-          className="brand"
-          type="button"
-          onClick={() => setActiveView('overview')}
-          aria-label="Hårresande, översikt"
-        >
-          <span className="brand-mark" aria-hidden="true">H</span>
-          <span>Hårresande</span>
-        </button>
+        <div className="header-main">
+          <button
+            className="brand"
+            type="button"
+            onClick={() => setActiveView('overview')}
+            aria-label="Hårresande, översikt"
+          >
+            <span className="brand-mark" aria-hidden="true">H</span>
+            <span>Hårresande</span>
+          </button>
+          <nav className="view-navigation" aria-label="Huvudmeny">
+            {views.map((view) => (
+              <button
+                aria-current={activeView === view.id ? 'page' : undefined}
+                className={activeView === view.id ? 'view-link active' : 'view-link'}
+                key={view.id}
+                onClick={() => setActiveView(view.id)}
+                type="button"
+              >
+                {view.label}
+              </button>
+            ))}
+          </nav>
+        </div>
         <span className="header-label">Salongens bokningssystem</span>
       </header>
 
       <section className="page-content">
-        <nav className="view-navigation" aria-label="Huvudmeny">
-          {views.map((view) => (
-            <button
-              aria-current={activeView === view.id ? 'page' : undefined}
-              className={activeView === view.id ? 'view-link active' : 'view-link'}
-              key={view.id}
-              onClick={() => setActiveView(view.id)}
-              type="button"
-            >
-              {view.label}
-            </button>
-          ))}
-        </nav>
-
         {activeView === 'overview' && <Dashboard />}
 
         {activeView === 'bookings' && (

@@ -3,7 +3,7 @@
 }
 
 .page-header {
-  height: 72px;
+  min-height: 72px;
   padding: 0 8%;
   display: flex;
   align-items: center;
@@ -12,10 +12,18 @@
   background: #fff;
 }
 
+.header-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 32px);
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  flex: 0 0 auto;
   padding: 0;
   border: 0;
   color: #382d2a;
@@ -49,18 +57,20 @@
 }
 
 .view-navigation {
+  min-width: 0;
   display: flex;
-  gap: 8px;
-  margin-bottom: 38px;
-  padding: 5px;
-  border: 1px solid #eee8e4;
-  border-radius: 10px;
-  background: #fff;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.view-navigation::-webkit-scrollbar {
+  display: none;
 }
 
 .view-link {
-  min-height: 38px;
-  padding: 0 16px;
+  min-height: 40px;
+  padding: 0 13px;
   border: 0;
   border-radius: 7px;
   color: #746963;
@@ -68,6 +78,7 @@
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -77,8 +88,8 @@
 }
 
 .view-link.active {
-  color: #fff;
-  background: #8c594b;
+  color: #754638;
+  background: #f5ebe6;
 }
 
 .view-content {
@@ -372,27 +383,25 @@
 
 @media (max-width: 680px) {
   .page-header {
-    height: 62px;
-    padding: 0 20px;
+    min-height: 62px;
+    padding: 0 14px;
+  }
+
+  .header-main {
+    width: 100%;
+    gap: 10px;
   }
 
   .header-label {
-    font-size: 12px;
+    display: none;
   }
 
   .page-content {
     padding-top: 36px;
   }
 
-  .view-navigation {
-    gap: 2px;
-    margin-bottom: 30px;
-    overflow-x: auto;
-  }
-
   .view-link {
-    flex: 1 0 auto;
-    padding: 0 12px;
+    padding: 0 10px;
     font-size: 13px;
   }
 
@@ -422,5 +431,11 @@
 
   .dashboard-panel {
     padding: 20px 15px;
+  }
+}
+
+@media (min-width: 681px) and (max-width: 980px) {
+  .header-label {
+    display: none;
   }
 }
