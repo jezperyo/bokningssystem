@@ -1,3 +1,63 @@
+.panel > form {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel > form label {
+  margin: 0 0 7px;
+  color: #514642;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel > form input,
+.panel > form select {
+  width: 100%;
+  min-height: 43px;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid #e6ded9;
+  border-radius: 7px;
+  color: #382d2a;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.panel > form input:focus,
+.panel > form select:focus {
+  border-color: #8c594b;
+  outline: 3px solid rgba(140, 89, 75, 0.13);
+}
+
+.panel > form button[type="submit"] {
+  min-height: 44px;
+  margin-top: 3px;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  background: #8c594b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.panel > form button[type="submit"]:hover {
+  background: #754638;
+}
+
+.panel > h3 {
+  margin: 26px 0 8px;
+  color: #382d2a;
+  font-size: 16px;
+}
+
+.panel > .customer-list {
+  margin-top: 0;
+}
+
 .payment-status {
   align-self: flex-start;
   margin-top: 4px;
