@@ -99,6 +99,7 @@ function Bokning() {
     const customer = customers.find((c) => c.id === choice.customerId)
     const newBooking = {
       id: crypto.randomUUID(),
+      customerId: customer.id,
       customerName: customer.name,
       hairdresser: choice.hairdresser,
       treatmentName: treatment.name,

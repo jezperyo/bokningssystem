@@ -206,6 +206,17 @@
   background: #754638;
 }
 
+.form-panel .cancel-edit-button {
+  margin-top: 9px;
+  border: 1px solid #d8cfca;
+  color: #382d2a;
+  background: #fff;
+}
+
+.form-panel .cancel-edit-button:hover {
+  background: #f6f1ee;
+}
+
 .form-message {
   min-height: 20px;
   margin: 10px 0 0;
@@ -269,6 +280,22 @@
 .customer-details strong {
   color: #382d2a;
   font-size: 14px;
+}
+
+.customer-edit-button {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid #d8cfca;
+  border-radius: 8px;
+  color: #382d2a;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.customer-edit-button:hover {
+  background: #f6f1ee;
 }
 
 .empty-state {
