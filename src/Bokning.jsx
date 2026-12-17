@@ -120,6 +120,18 @@ function Bokning() {
     }
   }
 
+  // Växlar mellan betald och obetald, så att en felaktig markering kan ångras.
+  function togglePaid(id) {
+    const updated = bookings.map((b) => (b.id === id ? { ...b, paid: !b.paid } : b))
+
+    try {
+      window.localStorage.setItem(bookingsKey, JSON.stringify(updated))
+      setBookings(updated)
+    } catch (error) {
+      console.error('Betalningen kunde inte sparas.', error)
+    }
+  }
+
   return (
     <section className="panel" aria-labelledby="booking-title">
       <h2 id="booking-title">Boka kund</h2>
@@ -226,6 +238,13 @@ function Bokning() {
                   {b.paid ? 'Betald' : 'Ej betald'}
                 </span>
               </div>
+              <button
+                type="button"
+                className="payment-button"
+                onClick={() => togglePaid(b.id)}
+              >
+                {b.paid ? 'Ångra betald' : 'Markera som betald'}
+              </button>
             </li>
           ))}
         </ul>

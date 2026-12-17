@@ -16,3 +16,19 @@
   background: #e3f4e8;
   color: #1e6b3a;
 }
+
+.payment-button {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid #d8cfca;
+  border-radius: 8px;
+  background: #fff;
+  color: #382d2a;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.payment-button:hover {
+  background: #f6f1ee;
+}
