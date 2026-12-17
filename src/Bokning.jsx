@@ -61,7 +61,7 @@ function Bokning() {
   const [bookings, setBookings] = useState(() => readList(bookingsKey))
   const [message, setMessage] = useState('')
   const [isError, setIsError] = useState(false)
-  const [showUnpaid, setShowUnpaid] = useState(false) // Visa bara obetalda bokningar som standard.
+  const [showUnpaid, setShowUnpaid] = useState(false) // false = visa alla, true = bara obetalda
 
   // Läses om vid varje rendering så att nya kunder dyker upp direkt.
   const customers = readList(customersKey)
