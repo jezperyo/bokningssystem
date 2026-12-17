@@ -61,10 +61,12 @@ function Bokning() {
   const [bookings, setBookings] = useState(() => readList(bookingsKey))
   const [message, setMessage] = useState('')
   const [isError, setIsError] = useState(false)
+  const [showUnpaid, setShowUnpaid] = useState(false) // false = visa alla, true = bara obetalda
 
   // Läses om vid varje rendering så att nya kunder dyker upp direkt.
   const customers = readList(customersKey)
   const treatment = treatments.find((t) => t.id === choice.treatmentId)
+  const visibleBookings = showUnpaid ? bookings.filter((b) => !b.paid) : bookings
 
   function change(field, value) {
     setChoice({ ...choice, [field]: value })
@@ -224,9 +226,17 @@ function Bokning() {
       )}
 
       <h3>Sparade bokningar</h3>
-      {bookings.length > 0 ? (
+      <div className="booking-filter">
+        <button type="button" aria-pressed={!showUnpaid} onClick={() => setShowUnpaid(false)}>
+        Alla
+        </button>
+        <button type="button" aria-pressed={showUnpaid} onClick={() => setShowUnpaid(true)}>
+        Obetalda
+        </button>
+      </div>
+      {visibleBookings.length > 0 ? (
         <ul className="customer-list">
-          {bookings.map((b) => (
+          {visibleBookings.map((b) => (
             <li className="customer-item" key={b.id}>
               <div className="customer-details">
                 <strong>{b.customerName}</strong>
@@ -249,7 +259,9 @@ function Bokning() {
           ))}
         </ul>
       ) : (
-        <p className="empty-state">Inga bokningar än.</p>
+        <p className="empty-state">
+          {showUnpaid && bookings.length > 0 ? 'Alla bokningar är betalda.' : 'Inga bokningar än.'}
+        </p>
       )}
     </section>
   )

@@ -92,3 +92,26 @@
 .payment-button:hover {
   background: #f6f1ee;
 }
+
+.booking-filter {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.booking-filter button {
+  padding: 6px 14px;
+  border: 1px solid #d8cfca;
+  border-radius: 999px;
+  background: #fff;
+  color: #382d2a;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.booking-filter button[aria-pressed="true"] {
+  border-color: #8c594b;
+  background: #8c594b;
+  color: #fff;
+}
