@@ -16,10 +16,13 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  padding: 0;
+  border: 0;
   color: #382d2a;
+  background: transparent;
   font-size: 18px;
   font-weight: 700;
-  text-decoration: none;
+  cursor: pointer;
 }
 
 .brand-mark {
@@ -43,6 +46,48 @@
   width: min(100% - 40px, 960px);
   margin: 0 auto;
   padding: 54px 0 72px;
+}
+
+.view-navigation {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 38px;
+  padding: 5px;
+  border: 1px solid #eee8e4;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.view-link {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 7px;
+  color: #746963;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-link:hover {
+  color: #754638;
+  background: #f8f3f0;
+}
+
+.view-link.active {
+  color: #fff;
+  background: #8c594b;
+}
+
+.view-content {
+  animation: view-appear 160ms ease-out;
+}
+
+@keyframes view-appear {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
 }
 
 .intro {
@@ -231,6 +276,100 @@
   font-size: 13px;
 }
 
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 22px;
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 21px 24px;
+  border: 1px solid #eee8e4;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.summary-label {
+  color: #827873;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.summary-card strong {
+  color: #382d2a;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.dashboard-panel {
+  padding-bottom: 18px;
+}
+
+.dashboard-panel .panel-description {
+  margin-bottom: 8px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.bookings-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bookings-table th {
+  padding: 13px 12px;
+  border-bottom: 1px solid #eee8e4;
+  color: #827873;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.bookings-table td {
+  padding: 15px 12px;
+  border-bottom: 1px solid #f0ebe8;
+  color: #514642;
+  font-size: 14px;
+}
+
+.bookings-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.bookings-table .booking-time {
+  color: #382d2a;
+  font-weight: 650;
+}
+
+.treatments-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.treatments-panel th,
+.treatments-panel td {
+  padding: 13px 10px;
+  border-bottom: 1px solid #f0ebe8;
+  font-size: 14px;
+}
+
+.treatments-panel th {
+  color: #827873;
+  font-size: 12px;
+}
+
+.treatments-panel tr:last-child td {
+  border-bottom: 0;
+}
+
 @media (max-width: 680px) {
   .page-header {
     height: 62px;
@@ -245,11 +384,43 @@
     padding-top: 36px;
   }
 
+  .view-navigation {
+    gap: 2px;
+    margin-bottom: 30px;
+    overflow-x: auto;
+  }
+
+  .view-link {
+    flex: 1 0 auto;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
   .intro h1 {
     font-size: 30px;
   }
 
   .register-layout {
     grid-template-columns: 1fr;
+  }
+
+  .summary-cards {
+    gap: 10px;
+  }
+
+  .summary-card {
+    padding: 17px;
+  }
+
+  .summary-label {
+    font-size: 12px;
+  }
+
+  .summary-card strong {
+    font-size: 26px;
+  }
+
+  .dashboard-panel {
+    padding: 20px 15px;
   }
 }
