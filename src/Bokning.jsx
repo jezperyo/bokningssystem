@@ -62,6 +62,8 @@ function Bokning() {
   const [message, setMessage] = useState('')
   const [isError, setIsError] = useState(false)
   const [showUnpaid, setShowUnpaid] = useState(false) // false = visa alla, true = bara obetalda
+  const [paymentBookingId, setPaymentBookingId] = useState(null)
+  const [paymentError, setPaymentError] = useState('')
 
   // Läses om vid varje rendering så att nya kunder dyker upp direkt.
   const customers = readList(customersKey)
@@ -122,15 +124,26 @@ function Bokning() {
     }
   }
 
-  // Växlar mellan betald och obetald, så att en felaktig markering kan ångras.
-  function togglePaid(id) {
-    const updated = bookings.map((b) => (b.id === id ? { ...b, paid: !b.paid } : b))
+  function updatePayment(id, paymentMethod) {
+    const updated = bookings.map((booking) => {
+      if (booking.id !== id) return booking
+
+      if (paymentMethod) {
+        return { ...booking, paid: true, paymentMethod }
+      }
+
+      const { paymentMethod: _paymentMethod, ...unpaidBooking } = booking
+      return { ...unpaidBooking, paid: false }
+    })
 
     try {
       window.localStorage.setItem(bookingsKey, JSON.stringify(updated))
       setBookings(updated)
+      setPaymentBookingId(null)
+      setPaymentError('')
     } catch (error) {
       console.error('Betalningen kunde inte sparas.', error)
+      setPaymentError('Betalningen kunde inte sparas. Kontrollera webbläsarens lagring.')
     }
   }
 
@@ -245,16 +258,50 @@ function Bokning() {
                   {b.date} kl. {b.time}–{toTime(toMinutes(b.time) + (b.minutes || defaultMinutes))}
                 </span>
                 <span className={b.paid ? 'payment-status paid' : 'payment-status unpaid'}>
-                  {b.paid ? 'Betald' : 'Ej betald'}
+                  {b.paid
+                    ? `Betald${b.paymentMethod ? ` · ${b.paymentMethod}` : ''}`
+                    : 'Ej betald'}
                 </span>
               </div>
-              <button
-                type="button"
-                className="payment-button"
-                onClick={() => togglePaid(b.id)}
-              >
-                {b.paid ? 'Ångra betald' : 'Markera som betald'}
-              </button>
+              <div className="payment-actions">
+                {b.paid ? (
+                  <button
+                    type="button"
+                    className="payment-button"
+                    onClick={() => updatePayment(b.id, null)}
+                  >
+                    Ångra betald
+                  </button>
+                ) : paymentBookingId === b.id ? (
+                  <div className="payment-choice" role="group" aria-label="Välj betalningsmetod">
+                    <span>Betalningsmetod</span>
+                    <button type="button" className="payment-button" onClick={() => updatePayment(b.id, 'Kort')}>
+                      Kort
+                    </button>
+                    <button type="button" className="payment-button" onClick={() => updatePayment(b.id, 'Swish')}>
+                      Swish
+                    </button>
+                    <button
+                      type="button"
+                      className="payment-cancel"
+                      onClick={() => setPaymentBookingId(null)}
+                    >
+                      Avbryt
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="payment-button"
+                    onClick={() => {
+                      setPaymentBookingId(b.id)
+                      setPaymentError('')
+                    }}
+                  >
+                    Markera som betald
+                  </button>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -263,6 +310,7 @@ function Bokning() {
           {showUnpaid && bookings.length > 0 ? 'Alla bokningar är betalda.' : 'Inga bokningar än.'}
         </p>
       )}
+      {paymentError && <p className="storage-message" role="alert">{paymentError}</p>}
     </section>
   )
 }
