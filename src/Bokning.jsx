@@ -234,7 +234,7 @@ function Bokning() {
         Obetalda
         </button>
       </div>
-      {bookings.length > 0 ? (
+      {visibleBookings.length > 0 ? (
         <ul className="customer-list">
           {visibleBookings.map((b) => (
             <li className="customer-item" key={b.id}>
@@ -259,7 +259,9 @@ function Bokning() {
           ))}
         </ul>
       ) : (
-        <p className="empty-state">Inga bokningar än.</p>
+        <p className="empty-state">
+          {showUnpaid && bookings.length > 0 ? 'Alla bokningar är betalda.' : 'Inga bokningar än.'}
+        </p>
       )}
     </section>
   )
