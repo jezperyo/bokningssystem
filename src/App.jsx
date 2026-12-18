@@ -150,6 +150,10 @@ function App() {
   const [search, setSearch] = useState('')
   const [formMessage, setFormMessage] = useState('')
   const [activeView, setActiveView] = useState('overview')
+  const [editingCustomerId, setEditingCustomerId] = useState('')
+  const editingCustomer = customerState.customers.find(
+    (customer) => customer.id === editingCustomerId,
+  )
 
   const visibleCustomers = customerState.customers.filter((customer) =>
     [customer.name, customer.phone, customer.email]
@@ -162,23 +166,85 @@ function App() {
     event.preventDefault()
 
     const formData = new FormData(event.currentTarget)
-    const newCustomer = {
-      id: crypto.randomUUID(),
+    const previousCustomer = editingCustomer
+    const savedCustomer = {
+      id: previousCustomer?.id || crypto.randomUUID(),
       name: formData.get('name').trim(),
       phone: formData.get('phone').trim(),
       email: formData.get('email').trim(),
     }
-    const customers = [...customerState.customers, newCustomer]
+    const customers = previousCustomer
+      ? customerState.customers.map((customer) =>
+        customer.id === previousCustomer.id ? savedCustomer : customer,
+      )
+      : [...customerState.customers, savedCustomer]
 
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify(customers))
+      if (previousCustomer) {
+        const savedBookings = window.localStorage.getItem(bookingsKey)
+        const originalBookings = savedBookings ? JSON.parse(savedBookings) : []
+        if (!Array.isArray(originalBookings)) {
+          throw new TypeError('Bokningslistan har ett ogiltigt format.')
+        }
+
+        const oldNameIsUnique = !customerState.customers.some(
+          (customer) =>
+            customer.id !== previousCustomer.id && customer.name === previousCustomer.name,
+        )
+        const updatedBookings = originalBookings.map((booking) =>
+          booking.customerId === previousCustomer.id ||
+            (!booking.customerId &&
+              oldNameIsUnique &&
+              booking.customerName === previousCustomer.name)
+            ? {
+              ...booking,
+              customerId: previousCustomer.id,
+              customerName: savedCustomer.name,
+            }
+            : booking,
+        )
+
+        try {
+          window.localStorage.setItem(bookingsKey, JSON.stringify(updatedBookings))
+          window.localStorage.setItem(storageKey, JSON.stringify(customers))
+        } catch (error) {
+          try {
+            if (savedBookings === null) {
+              window.localStorage.removeItem(bookingsKey)
+            } else {
+              window.localStorage.setItem(bookingsKey, savedBookings)
+            }
+          } catch (rollbackError) {
+            console.error('Bokningarna kunde inte återställas.', rollbackError)
+          }
+          throw error
+        }
+      } else {
+        window.localStorage.setItem(storageKey, JSON.stringify(customers))
+      }
+
       setCustomerState({ customers, message: '' })
-      setFormMessage('Kunden har sparats.')
+      setEditingCustomerId('')
+      setFormMessage(previousCustomer ? 'Kunduppgifterna har uppdaterats.' : 'Kunden har sparats.')
       event.currentTarget.reset()
     } catch (error) {
       console.error('Kunden kunde inte sparas.', error)
-      setFormMessage('Kunden kunde inte sparas. Kontrollera webbläsarens lagring.')
+      setFormMessage(
+        previousCustomer
+          ? 'Kunduppgifterna kunde inte uppdateras. Kontrollera webbläsarens lagring.'
+          : 'Kunden kunde inte sparas. Kontrollera webbläsarens lagring.',
+      )
     }
+  }
+
+  function startEditingCustomer(customer) {
+    setEditingCustomerId(customer.id)
+    setFormMessage('')
+  }
+
+  function cancelEditingCustomer() {
+    setEditingCustomerId('')
+    setFormMessage('')
   }
 
   return (
@@ -234,12 +300,13 @@ function App() {
             </div>
             <div className="register-layout">
               <section className="panel form-panel" aria-labelledby="form-title">
-                <h2 id="form-title">Lägg till kund</h2>
+                <h2 id="form-title">{editingCustomer ? 'Ändra kund' : 'Lägg till kund'}</h2>
                 <p className="panel-description">Fyll i kundens kontaktuppgifter.</p>
-                <form onSubmit={saveCustomer}>
+                <form key={editingCustomerId || 'new-customer'} onSubmit={saveCustomer}>
                   <label htmlFor="name">Namn</label>
                   <input
                     autoComplete="name"
+                    defaultValue={editingCustomer?.name ?? ''}
                     id="name"
                     name="name"
                     placeholder="För- och efternamn"
@@ -249,6 +316,7 @@ function App() {
                   <label htmlFor="phone">Telefonnummer</label>
                   <input
                     autoComplete="tel"
+                    defaultValue={editingCustomer?.phone ?? ''}
                     id="phone"
                     name="phone"
                     placeholder="070 123 45 67"
@@ -259,6 +327,7 @@ function App() {
                   <label htmlFor="email">E-post</label>
                   <input
                     autoComplete="email"
+                    defaultValue={editingCustomer?.email ?? ''}
                     id="email"
                     name="email"
                     placeholder="namn@exempel.se"
@@ -266,7 +335,14 @@ function App() {
                     type="email"
                   />
 
-                  <button type="submit">Spara kund</button>
+                  <button type="submit">
+                    {editingCustomer ? 'Spara ändringar' : 'Spara kund'}
+                  </button>
+                  {editingCustomer && (
+                    <button className="cancel-edit-button" onClick={cancelEditingCustomer} type="button">
+                      Avbryt
+                    </button>
+                  )}
                   <p className="form-message" aria-live="polite">{formMessage}</p>
                 </form>
               </section>
@@ -309,6 +385,13 @@ function App() {
                           <span>{customer.phone}</span>
                           <span>{customer.email}</span>
                         </div>
+                        <button
+                          className="customer-edit-button"
+                          onClick={() => startEditingCustomer(customer)}
+                          type="button"
+                        >
+                          Ändra
+                        </button>
                       </li>
                     ))}
                   </ul>
