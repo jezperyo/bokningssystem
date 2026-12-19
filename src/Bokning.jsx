@@ -1,19 +1,12 @@
 import { useState } from 'react'
 import './Bokning.css'
+import { behandlingar } from './behandlingar.js'
 
 const customersKey = 'bokningssystem.customers'
 const bookingsKey = 'bokningssystem.bookings'
 
 const hairdressers = ['Ronny', 'Kim', 'Laila']
 
-// Samma behandlingar som i listan på sidan (Behandlingar.jsx).
-const treatments = [
-  { id: 'klippning', name: 'Klippning', minutes: 45, price: 450 },
-  { id: 'fargning', name: 'Färgning', minutes: 180, price: 1200 },
-  { id: 'slingor', name: 'Slingor', minutes: 120, price: 1100 },
-  { id: 'permanent', name: 'Permanent', minutes: 150, price: 1300 },
-  { id: 'skagg', name: 'Skäggtrimning', minutes: 20, price: 250 },
-]
 const times = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00']
 
 // Äldre bokningar utan sparad längd räknas som 30 minuter.
@@ -67,7 +60,7 @@ function Bokning() {
 
   // Läses om vid varje rendering så att nya kunder dyker upp direkt.
   const customers = readList(customersKey)
-  const treatment = treatments.find((t) => t.id === choice.treatmentId)
+  const treatment = behandlingar.find((t) => String(t.id) === choice.treatmentId)
   const visibleBookings = showUnpaid ? bookings.filter((b) => !b.paid) : bookings
 
   function change(field, value) {
@@ -84,7 +77,7 @@ function Bokning() {
       choice.hairdresser,
       choice.date,
       choice.time,
-      treatment.minutes,
+      treatment.tid,
     )
 
     if (conflict) {
@@ -104,8 +97,9 @@ function Bokning() {
       customerId: customer.id,
       customerName: customer.name,
       hairdresser: choice.hairdresser,
-      treatmentName: treatment.name,
-      minutes: treatment.minutes,
+      treatmentName: treatment.namn,
+      minutes: treatment.tid,
+      price: treatment.pris,
       date: choice.date,
       time: choice.time,
       paid: false,
@@ -195,13 +189,13 @@ function Bokning() {
             onChange={(e) => change('treatmentId', e.target.value)}
           >
             <option value="">Välj behandling</option>
-            {treatments.map((t) => (
-              <option key={t.id} value={t.id}>{t.name}</option>
+            {behandlingar.map((t) => (
+              <option key={t.id} value={t.id}>{t.namn}</option>
             ))}
           </select>
           {treatment && (
             <p className="panel-description">
-              {treatment.minutes} min, {treatment.price} kr
+              {treatment.tid} min, {treatment.pris} kr
             </p>
           )}
 

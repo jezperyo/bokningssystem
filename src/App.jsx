@@ -2,6 +2,7 @@ import { useState } from 'react'
 import './App.css'
 import Behandlingar from './Behandlingar.jsx'
 import Bokning from './Bokning.jsx'
+import { behandlingar } from './behandlingar.js'
 
 const storageKey = 'bokningssystem.customers'
 const bookingsKey = 'bokningssystem.bookings'
@@ -60,6 +61,17 @@ function formatEndTime(time, minutes) {
   return `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`
 }
 
+// Äldre bokningar saknar sparat pris, då slås det upp via behandlingens namn.
+function getPrice(booking) {
+  if (typeof booking.price === 'number') return booking.price
+  const behandling = behandlingar.find((b) => b.namn === booking.treatmentName)
+  return behandling ? behandling.pris : 0
+}
+
+function formatKr(amount) {
+  return `${new Intl.NumberFormat('sv-SE').format(amount)} kr`
+}
+
 function Dashboard() {
   const [bookingState] = useState(loadBookings)
   const [today] = useState(() => new Date())
@@ -67,6 +79,10 @@ function Dashboard() {
     .filter((booking) => booking.date === getToday(today))
     .sort((a, b) => a.time.localeCompare(b.time))
   const unpaidCount = bookings.filter((booking) => !booking.paid).length
+  const revenue = bookings
+    .filter((booking) => booking.paid)
+    .reduce((sum, booking) => sum + getPrice(booking), 0)
+  const bookedTotal = bookings.reduce((sum, booking) => sum + getPrice(booking), 0)
   const todayLabel = new Intl.DateTimeFormat('sv-SE', {
     weekday: 'long',
     day: 'numeric',
@@ -89,6 +105,11 @@ function Dashboard() {
         <article className="summary-card">
           <span className="summary-label">Väntar på betalning</span>
           <strong>{unpaidCount}</strong>
+        </article>
+        <article className="summary-card">
+          <span className="summary-label">Dagens intäkter</span>
+          <strong>{formatKr(revenue)}</strong>
+          <span className="summary-label">av {formatKr(bookedTotal)} bokat</span>
         </article>
       </div>
 
