@@ -71,6 +71,21 @@ function Bokning() {
 
   function saveBooking(event) {
     event.preventDefault()
+    const now = new Date()
+const selectedDateTime = new Date(`${choice.date}T${choice.time}`)
+
+if (selectedDateTime <= now) {
+  setIsError(true)
+  setMessage('Du kan inte boka en tid som redan har passerat.')
+  return
+}
+    const today = new Date().toLocaleDateString('sv-SE')
+
+if (choice.date < today) {
+  setIsError(true)
+  setMessage('Du kan inte boka ett datum som har passerat.')
+  return
+}
 
     const conflict = findConflict(
       bookings,
@@ -204,6 +219,7 @@ function Bokning() {
             id="booking-date"
             type="date"
             required
+            min={new Date().toLocaleDateString('sv-SE')}
             value={choice.date}
             onChange={(e) => change('date', e.target.value)}
           />
